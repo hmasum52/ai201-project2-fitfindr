@@ -8,30 +8,35 @@ Complete and test each tool before moving to agent.py.
 
 Tools:
     search_listings(description, size, max_price)  → list[dict]
-    suggest_outfit(new_item, wardrobe)              → str
+    suggest_outfit(new_item, wardrobe)              → list[dict]
     create_fit_card(outfit, new_item)               → str
 """
 
 import os
 
 from dotenv import load_dotenv
-from groq import Groq
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.openai import OpenAIProvider
 
 from utils.data_loader import load_listings
 
 load_dotenv()
 
 
-# ── Groq client ───────────────────────────────────────────────────────────────
+# ── OpenAI-compatible model ───────────────────────────────────────────────────
 
-def _get_groq_client():
-    """Initialize and return a Groq client using GROQ_API_KEY from .env."""
-    api_key = os.environ.get("GROQ_API_KEY")
-    if not api_key:
-        raise ValueError(
-            "GROQ_API_KEY not set. Add it to a .env file in the project root."
-        )
-    return Groq(api_key=api_key)
+TEMPERATURE = float(os.environ.get("TEMPERATURE", "0.0"))
+
+
+def _get_model() -> OpenAIChatModel:
+    """Return a pydantic-ai model configured from API_BASE_URL and API_KEY in .env."""
+    return OpenAIChatModel(
+        os.environ.get("MODEL_NAME", "gpt-4o-mini"),
+        provider=OpenAIProvider(
+            base_url=os.environ.get("API_BASE_URL"),
+            api_key=os.environ.get("API_KEY"),
+        ),
+    )
 
 
 # ── Tool 1: search_listings ───────────────────────────────────────────────────
