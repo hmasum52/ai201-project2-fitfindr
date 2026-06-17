@@ -15,12 +15,22 @@ Tools:
 import os
 
 from dotenv import load_dotenv
+from pydantic import BaseModel
+from pydantic_ai import Agent
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.openai import OpenAIProvider
 
 from utils.data_loader import load_listings
 
 load_dotenv()
+
+
+# ── Structured output schema ──────────────────────────────────────────────────
+
+class OutfitSuggestion(BaseModel):
+    outfit_items: list[str]
+    outfit_description: str
+    style_notes: str
 
 
 # ── OpenAI-compatible model ───────────────────────────────────────────────────
@@ -213,6 +223,31 @@ def suggest_outfit(new_item: dict, wardrobe: list[dict]) -> list[dict]:
     if not compatible:
         return []
 
+    prompt = (
+        f"New thrifted item: {new_item.get('title')} "
+        f"({new_item.get('category')}, {', '.join(new_item.get('style_tags', []))}, "
+        f"colors: {', '.join(new_item.get('colors', []))}).\n"
+        "Compatible wardrobe pieces:\n"
+        + "\n".join(
+            f"- {w.get('description') or w.get('name', 'item')} "
+            f"({w.get('category')}, {', '.join(w.get('style_tags', []))})"
+            for w in compatible
+        )
+    )
+    try:
+        agent = Agent(
+            model=_get_model(),
+            output_type=list[OutfitSuggestion],
+            system_prompt=(
+                "You are a fashion stylist. Given a thrifted item and compatible wardrobe pieces, "
+                "return outfit combination suggestions."
+            ),
+        )
+        result = agent.run_sync(prompt)
+        return [s.model_dump() for s in result.output]
+    except Exception:
+        pass
+
     suggestions = []
     for w_item in compatible:
         shared = sorted(new_tags & set(w_item.get("style_tags", [])))
@@ -230,7 +265,6 @@ def suggest_outfit(new_item: dict, wardrobe: list[dict]) -> list[dict]:
                 f"in a {style_label} aesthetic."
             ),
         })
-
     return suggestions
 
 
@@ -273,4 +307,17 @@ def create_fit_card(outfit: str, new_item: dict) -> str | None:
         f"off {platform}" if platform else None,
         f"for {price_str}" if price_str else None,
     ] if p)
-    return f"just thrifted {item_ref} — wearing it with {outfit}."
+    prompt = f"Item: {title} from {platform} for {price_str}. Outfit: {outfit}"
+    try:
+        agent = Agent(
+            model=_get_model(),
+            system_prompt=(
+                "You are a social media copywriter for a thrift fashion account. "
+                "Write a casual, enthusiastic 1-2 sentence caption for a thrifted find. "
+                "Always mention the item name, platform, and price. Return only the caption text."
+            ),
+        )
+        result = agent.run_sync(prompt)
+        return result.output.strip()
+    except Exception:
+        return f"just thrifted {item_ref} — wearing it with {outfit}."

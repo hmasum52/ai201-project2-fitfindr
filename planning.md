@@ -38,7 +38,7 @@ If no listings match the query, the tool returns an empty list. The agent should
 ### Tool 2: suggest_outfit
 
 **What it does:**
-Given a specific item and the user's current wardrobe, suggests one or more complete outfit combinations. Must handle an empty or minimal wardrobe.
+Given a specific item and the user's current wardrobe, generates outfit combinations using an LLM (`pydantic_ai.Agent` with `result_type=list[OutfitSuggestion]` for validated structured output). Compatible wardrobe pieces (those sharing at least one `style_tag` with the new item) are identified first; the LLM is only called when compatible items exist. If the LLM call fails, a rule-based fallback generates suggestions from tag overlap. Must handle an empty or minimal wardrobe.
 
 **Input parameters:**
 - `new_item` (dict): a single listing object as returned by `search_listings` — contains `id`, `title`, `category`, `style_tags`, `colors`, `size`, `condition`, `price`, `brand`, `platform`
@@ -58,7 +58,7 @@ If `wardrobe` is empty or none of its items are compatible with the new item, th
 ### Tool 3: create_fit_card
 
 **What it does:**
-Generates a short, shareable description of a complete outfit — the kind of thing someone would caption an Instagram post with. Must produce something different each time for different inputs.
+Generates a short, shareable caption for a complete outfit using an LLM (`pydantic_ai.Agent` with plain string output). The LLM is given the item title, price, platform, and outfit description, and asked to produce a casual 1–2 sentence social-media-style caption. If the LLM call fails, a string-interpolation fallback is used. Must produce something different each time for different inputs.
 
 **Input parameters:**
 - `outfit` (str): the `outfit_description` from `suggest_outfit` — a natural-language description of the full look (e.g., `"faded band tee with wide-leg jeans and chunky sneakers"`)

@@ -70,6 +70,8 @@ FitFindr is a multi-tool AI agent that helps users find secondhand clothing and 
 - [x] The agent skips the fit card step and notifies the user if `None` is returned; it does not crash
 - [x] Unit tests pass (see Test Specifications)
 
+**Implementation note:** `create_fit_card` and `suggest_outfit` use `pydantic_ai.Agent` backed by `_get_model()` (Azure OpenAI, configured via `.env`). `suggest_outfit` uses `result_type=list[OutfitSuggestion]` (a `pydantic.BaseModel`) for validated structured output. Both functions fall back to rule-based output if the LLM call fails, preserving the "never raises an exception" contract.
+
 ---
 
 ### US-005: Orchestrate the four tools via a planning loop
