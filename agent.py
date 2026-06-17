@@ -18,7 +18,7 @@ Usage (once implemented):
     print(result["error"])   # None on success
 """
 
-from tools import search_listings, suggest_outfit, create_fit_card
+from tools import search_listings, compare_price, suggest_outfit, create_fit_card
 
 
 # ── session state ─────────────────────────────────────────────────────────────
@@ -95,6 +95,70 @@ def run_agent(query: str, wardrobe: dict) -> dict:
     # TODO: implement the planning loop
     session = _new_session(query, wardrobe)
     session["error"] = "Planning loop not yet implemented."
+    return session
+
+
+# ── planning loop (structured query) ─────────────────────────────────────────
+
+def run_fitfindr(query: dict, wardrobe: list[dict]) -> dict:
+    """
+    Orchestrate the four FitFindr tools for a single user interaction.
+
+    Args:
+        query:   Dict with keys: description (str), size (str|None), max_price (float|None)
+        wardrobe: List of wardrobe item dicts (may be empty)
+
+    Returns:
+        Session dict with: selected_item, price_verdict, outfit_suggestion, fit_card, error
+    """
+    session = {
+        "selected_item": None,
+        "price_verdict": None,
+        "outfit_suggestion": None,
+        "fit_card": None,
+        "error": None,
+    }
+
+    description = query.get("description", "")
+    size = query.get("size")
+    max_price = query.get("max_price")
+
+    # Step 1: Search — halt chain on empty results (US-006)
+    results = search_listings(description, size, max_price)
+    if not results:
+        hints = []
+        if description:
+            hints.append(f'broaden description (was: "{description}")')
+        if size:
+            hints.append(f'loosen size filter (was: "{size}")')
+        if max_price is not None:
+            hints.append(f'increase max_price (was: ${max_price})')
+        session["error"] = (
+            "No listings found. Try: " + "; ".join(hints) + "."
+            if hints else "No listings found."
+        )
+        return session
+
+    # Step 2: Select top result
+    session["selected_item"] = results[0]
+    item = results[0]
+
+    # Step 3: Compare price (non-blocking)
+    session["price_verdict"] = compare_price(item)
+
+    # Step 4: Suggest outfit; fall back to generic string if empty (US-007)
+    suggestions = suggest_outfit(item, wardrobe)
+    if suggestions:
+        outfit_str = suggestions[0]["outfit_description"]
+    else:
+        tags = ", ".join(item.get("style_tags", [])) or "versatile"
+        category = item.get("category", "piece")
+        outfit_str = f"This {tags} {category} pairs well with classic basics or statement pieces."
+    session["outfit_suggestion"] = outfit_str
+
+    # Step 5: Create fit card
+    session["fit_card"] = create_fit_card(outfit_str, item)
+
     return session
 
 

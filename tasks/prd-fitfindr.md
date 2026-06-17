@@ -76,14 +76,14 @@ FitFindr is a multi-tool AI agent that helps users find secondhand clothing and 
 **Description:** As a user, I want to make a single natural language request and have FitFindr run all four tools in the right order, passing results between them automatically.
 
 **Acceptance Criteria:**
-- [ ] The planning loop runs in this order: `search_listings` → `compare_price` → `suggest_outfit` → `create_fit_card`
-- [ ] A `session` object carries state across steps: `selected_item`, `price_verdict`, `outfit_suggestion`, `fit_card`, `error`
-- [ ] `session.selected_item = results[0]` is set after a successful search
-- [ ] `session.price_verdict` is set if comparables are found; `None` otherwise
-- [ ] `session.outfit_suggestion` is always set — either from `suggest_outfit` or from the generic fallback
-- [ ] `session.fit_card` is always set — either from `create_fit_card` or from a fallback caption
-- [ ] Final return is `{selected_item, price_verdict, outfit_suggestion, fit_card}`
-- [ ] Smoke tests pass for all paths (see Test Specifications)
+- [x] The planning loop runs in this order: `search_listings` → `compare_price` → `suggest_outfit` → `create_fit_card`
+- [x] A `session` object carries state across steps: `selected_item`, `price_verdict`, `outfit_suggestion`, `fit_card`, `error`
+- [x] `session.selected_item = results[0]` is set after a successful search
+- [x] `session.price_verdict` is set if comparables are found; `None` otherwise
+- [x] `session.outfit_suggestion` is always set — either from `suggest_outfit` or from the generic fallback
+- [x] `session.fit_card` is always set — either from `create_fit_card` or from a fallback caption
+- [x] Final return is `{selected_item, price_verdict, outfit_suggestion, fit_card}`
+- [x] Smoke tests pass for all paths (see Test Specifications)
 
 ---
 
@@ -91,10 +91,10 @@ FitFindr is a multi-tool AI agent that helps users find secondhand clothing and 
 **Description:** As a user, I want a clear message when my search returns nothing so that I know which filters to relax.
 
 **Acceptance Criteria:**
-- [ ] When `search_listings` returns `[]`, the planning loop sets `session.error` with a message naming the filters that were too restrictive (description, size, max_price)
-- [ ] The loop returns immediately without calling `compare_price`, `suggest_outfit`, or `create_fit_card`
-- [ ] The user-facing message explicitly suggests: increase `max_price`, loosen `size`, or broaden `description`
-- [ ] Smoke test for this path passes (see Test Specifications)
+- [x] When `search_listings` returns `[]`, the planning loop sets `session.error` with a message naming the filters that were too restrictive (description, size, max_price)
+- [x] The loop returns immediately without calling `compare_price`, `suggest_outfit`, or `create_fit_card`
+- [x] The user-facing message explicitly suggests: increase `max_price`, loosen `size`, or broaden `description`
+- [x] Smoke test for this path passes (see Test Specifications)
 
 ---
 
@@ -102,10 +102,10 @@ FitFindr is a multi-tool AI agent that helps users find secondhand clothing and 
 **Description:** As a user without a saved wardrobe, I want FitFindr to still give me styling ideas so that the fit card can still be generated.
 
 **Acceptance Criteria:**
-- [ ] When `suggest_outfit` returns `[]` (empty wardrobe or no compatible items), the agent generates a fallback string from `new_item.style_tags` and `new_item.category`
-- [ ] The fallback string is stored in `session.outfit_suggestion` and passed to `create_fit_card`
-- [ ] The chain does not halt; the fit card is still generated
-- [ ] Smoke test for this path passes (see Test Specifications)
+- [x] When `suggest_outfit` returns `[]` (empty wardrobe or no compatible items), the agent generates a fallback string from `new_item.style_tags` and `new_item.category`
+- [x] The fallback string is stored in `session.outfit_suggestion` and passed to `create_fit_card`
+- [x] The chain does not halt; the fit card is still generated
+- [x] Smoke test for this path passes (see Test Specifications)
 
 ---
 
