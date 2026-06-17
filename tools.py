@@ -96,7 +96,86 @@ def search_listings(
     return [l for l, _ in scored]
 
 
-# ── Tool 2: suggest_outfit ────────────────────────────────────────────────────
+# ── Tool 2: compare_price ────────────────────────────────────────────────────
+
+def compare_price(item: dict) -> dict:
+    """
+    Compare a listing's price against similar items in the mock dataset.
+
+    Args:
+        item: A dict with at minimum: category (str), condition (str), price (float).
+
+    Returns:
+        A dict with:
+            verdict     - "great deal", "fair price", or "a bit steep" (None if no data)
+            avg_price   - float average of comparables (None if no data)
+            price_range - {"min": float, "max": float} (None values if no data)
+            comparables - list of dicts with id, title, price, condition
+            summary     - human-readable explanation string
+    """
+    listings = load_listings()
+    category = item["category"]
+    condition = item["condition"]
+    price = item["price"]
+
+    comparables = [
+        l for l in listings
+        if l["category"] == category and l["condition"] == condition
+    ]
+
+    widened = False
+    if not comparables:
+        comparables = [l for l in listings if l["category"] == category]
+        widened = True
+
+    if not comparables:
+        return {
+            "verdict": None,
+            "avg_price": None,
+            "price_range": {"min": None, "max": None},
+            "comparables": [],
+            "summary": (
+                f"Insufficient data — no listings found in the {category} category."
+            ),
+        }
+
+    prices = [l["price"] for l in comparables]
+    avg_price = sum(prices) / len(prices)
+
+    if price < avg_price * 0.8:
+        verdict = "great deal"
+    elif price > avg_price * 1.2:
+        verdict = "a bit steep"
+    else:
+        verdict = "fair price"
+
+    comparable_dicts = [
+        {"id": l["id"], "title": l["title"], "price": l["price"], "condition": l["condition"]}
+        for l in comparables
+    ]
+
+    if widened:
+        summary = (
+            f"No {condition}-condition comparables found in {category}; "
+            f"widened comparison to all {category} listings. "
+            f"Average price: ${avg_price:.2f}."
+        )
+    else:
+        summary = (
+            f"Compared against {len(comparables)} {condition}-condition "
+            f"{category} listing(s). Average price: ${avg_price:.2f}."
+        )
+
+    return {
+        "verdict": verdict,
+        "avg_price": round(avg_price, 2),
+        "price_range": {"min": min(prices), "max": max(prices)},
+        "comparables": comparable_dicts,
+        "summary": summary,
+    }
+
+
+# ── Tool 3: suggest_outfit ────────────────────────────────────────────────────
 
 def suggest_outfit(new_item: dict, wardrobe: dict) -> str:
     """

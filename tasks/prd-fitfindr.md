@@ -34,13 +34,13 @@ FitFindr is a multi-tool AI agent that helps users find secondhand clothing and 
 **Description:** As a user, I want to know whether the price of a listing is a good deal so that I can make an informed decision before committing to the outfit flow.
 
 **Acceptance Criteria:**
-- [ ] `compare_price(item)` accepts a dict with `category`, `condition`, and `price`
-- [ ] Returns a dict with: `verdict` (one of `"great deal"`, `"fair price"`, `"a bit steep"`), `avg_price` (float), `price_range` (`{"min": float, "max": float}`), `comparables` (list of dicts with `id`, `title`, `price`, `condition`), `summary` (str)
-- [ ] Verdict is derived by comparing `item.price` to the average price of other listings with the same `category` AND `condition`
-- [ ] If no listings share `category` + `condition`, the function widens the filter to `category` only and notes this in `summary`
-- [ ] If no listings share even the `category`, the function returns `verdict = None` and `summary` explains there is insufficient data; it does not raise an exception
-- [ ] This tool is non-blocking — the planning loop always continues regardless of outcome
-- [ ] Unit tests pass (see Test Specifications)
+- [x] `compare_price(item)` accepts a dict with `category`, `condition`, and `price`
+- [x] Returns a dict with: `verdict` (one of `"great deal"`, `"fair price"`, `"a bit steep"`), `avg_price` (float), `price_range` (`{"min": float, "max": float}`), `comparables` (list of dicts with `id`, `title`, `price`, `condition`), `summary` (str)
+- [x] Verdict is derived by comparing `item.price` to the average price of other listings with the same `category` AND `condition`
+- [x] If no listings share `category` + `condition`, the function widens the filter to `category` only and notes this in `summary`
+- [x] If no listings share even the `category`, the function returns `verdict = None` and `summary` explains there is insufficient data; it does not raise an exception
+- [x] This tool is non-blocking — the planning loop always continues regardless of outcome
+- [x] Unit tests pass (see Test Specifications)
 
 ---
 
