@@ -69,8 +69,31 @@ def search_listings(
 
     Before writing code, fill in the Tool 1 section of planning.md.
     """
-    # Replace this with your implementation
-    return []
+    listings = load_listings()
+
+    if max_price is not None:
+        listings = [l for l in listings if l["price"] <= max_price]
+
+    if size is not None:
+        listings = [l for l in listings if l["size"].lower() == size.lower()]
+
+    keywords = description.lower().split()
+    if not keywords:
+        return []
+
+    def _score(listing):
+        text = " ".join([
+            listing["title"],
+            listing["description"],
+            " ".join(listing["style_tags"]),
+            listing["category"],
+        ]).lower()
+        return sum(1 for kw in keywords if kw in text)
+
+    scored = [(l, _score(l)) for l in listings]
+    scored = [(l, s) for l, s in scored if s > 0]
+    scored.sort(key=lambda x: x[1], reverse=True)
+    return [l for l, _ in scored]
 
 
 # ── Tool 2: suggest_outfit ────────────────────────────────────────────────────

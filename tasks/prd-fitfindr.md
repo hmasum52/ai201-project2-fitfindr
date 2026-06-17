@@ -22,11 +22,11 @@ FitFindr is a multi-tool AI agent that helps users find secondhand clothing and 
 **Description:** As a user, I want to search for secondhand items by what I'm looking for, my size, and my budget so that FitFindr returns relevant listings.
 
 **Acceptance Criteria:**
-- [ ] `search_listings(description, size, max_price)` returns a list of dicts, each containing: `id`, `title`, `description`, `category`, `style_tags`, `size`, `condition`, `price`, `colors`, `brand`, `platform`
-- [ ] Results include only items where `price <= max_price` and `size` matches the query
-- [ ] `description` is matched loosely (keyword/semantic match against title and description fields)
-- [ ] When no listings match, the function returns an empty list `[]` — it does not raise an exception
-- [ ] Unit tests pass (see Test Specifications)
+- [x] `search_listings(description, size, max_price)` returns a list of dicts, each containing: `id`, `title`, `description`, `category`, `style_tags`, `size`, `condition`, `price`, `colors`, `brand`, `platform`
+- [x] Results include only items where `price <= max_price` and `size` matches the query
+- [x] `description` is matched loosely (keyword/semantic match against title and description fields)
+- [x] When no listings match, the function returns an empty list `[]` — it does not raise an exception
+- [x] Unit tests pass (see Test Specifications)
 
 ---
 
