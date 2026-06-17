@@ -50,26 +50,26 @@ def load_wardrobe_schema() -> dict:
         return json.load(f)
 
 
-def get_example_wardrobe() -> dict:
+def get_example_wardrobe() -> list[dict]:
     """
-    Convenience function — returns just the example wardrobe items list.
+    Convenience function — returns the example wardrobe items list.
 
     Returns:
-        A wardrobe dict with an 'items' key containing a list of wardrobe items.
+        A list of wardrobe item dicts.
     """
     schema = load_wardrobe_schema()
-    return schema["example_wardrobe"]
+    return schema["example_wardrobe"]["items"]
 
 
-def get_empty_wardrobe() -> dict:
+def get_empty_wardrobe() -> list[dict]:
     """
-    Convenience function — returns an empty wardrobe template.
+    Convenience function — returns an empty wardrobe list.
 
     Returns:
-        A wardrobe dict with an empty 'items' list.
+        An empty list (no wardrobe items).
     """
     schema = load_wardrobe_schema()
-    return schema["empty_wardrobe"]
+    return schema["empty_wardrobe"]["items"]
 
 
 # --- Quick sanity check ---
@@ -79,5 +79,5 @@ if __name__ == "__main__":
     print(f"First listing: {listings[0]['title']} — ${listings[0]['price']}")
 
     wardrobe = get_example_wardrobe()
-    print(f"\nExample wardrobe has {len(wardrobe['items'])} items.")
-    print(f"First item: {wardrobe['items'][0]['name']}")
+    print(f"\nExample wardrobe has {len(wardrobe)} items.")
+    print(f"First item: {wardrobe[0]['name']}")

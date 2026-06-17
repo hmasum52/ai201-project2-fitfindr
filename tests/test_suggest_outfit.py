@@ -1,4 +1,5 @@
-from tools import suggest_outfit
+from tools import search_listings, suggest_outfit
+from utils.data_loader import get_empty_wardrobe
 
 
 NEW_ITEM_BAND_TEE = {
@@ -40,5 +41,14 @@ def test_so_03_no_compatible_items():
         {"category": "bottoms", "description": "ripped cargo pants", "colors": ["olive"], "style_tags": ["streetwear"]},
     ]
     suggestions = suggest_outfit(NEW_ITEM_BLAZER, wardrobe)
+
+    assert suggestions == []
+
+
+def test_so_04_real_search_result_with_empty_wardrobe():
+    results = search_listings("vintage graphic tee", size=None, max_price=50)
+    assert results, "search_listings returned no results — check listings.json"
+
+    suggestions = suggest_outfit(results[0], get_empty_wardrobe())
 
     assert suggestions == []

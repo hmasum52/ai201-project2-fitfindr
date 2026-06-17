@@ -145,7 +145,7 @@ if __name__ == "__main__":
     print("=== Happy path: graphic tee ===\n")
     session = run_agent(
         query="looking for a vintage graphic tee under $30",
-        wardrobe=get_example_wardrobe()["items"],
+        wardrobe=get_example_wardrobe(),
     )
     if session["error"]:
         print(f"Error: {session['error']}")
@@ -157,6 +157,6 @@ if __name__ == "__main__":
     print("\n\n=== No-results path ===\n")
     session2 = run_agent(
         query="designer ballgown size XXS under $5",
-        wardrobe=get_example_wardrobe()["items"],
+        wardrobe=get_example_wardrobe(),
     )
     print(f"Error message: {session2['error']}")
