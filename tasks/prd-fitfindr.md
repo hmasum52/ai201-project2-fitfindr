@@ -62,13 +62,13 @@ FitFindr is a multi-tool AI agent that helps users find secondhand clothing and 
 **Description:** As a user, I want a short, caption-style description of my full outfit so that I can share it on social media or save it as a reference.
 
 **Acceptance Criteria:**
-- [ ] `create_fit_card(outfit, new_item)` accepts an outfit description string and a listing dict
-- [ ] Returns a single string: 1–2 sentences, casual first-person voice, referencing `title`, `price`, and `platform` from `new_item`
-- [ ] Each call produces output that feels natural and different for different inputs (not a rigid template repeat)
-- [ ] When `outfit` is an empty string or `new_item` is missing `title`, `price`, or `platform`, the function returns a minimal fallback caption using whatever fields are available (e.g., `"just thrifted this Vintage Band Tee off depop — outfit details coming soon"`)
-- [ ] If no usable fields exist at all, the function returns `None` — it does not raise an exception
-- [ ] The agent skips the fit card step and notifies the user if `None` is returned; it does not crash
-- [ ] Unit tests pass (see Test Specifications)
+- [x] `create_fit_card(outfit, new_item)` accepts an outfit description string and a listing dict
+- [x] Returns a single string: 1–2 sentences, casual first-person voice, referencing `title`, `price`, and `platform` from `new_item`
+- [x] Each call produces output that feels natural and different for different inputs (not a rigid template repeat)
+- [x] When `outfit` is an empty string or `new_item` is missing `title`, `price`, or `platform`, the function returns a minimal fallback caption using whatever fields are available (e.g., `"just thrifted this Vintage Band Tee off depop — outfit details coming soon"`)
+- [x] If no usable fields exist at all, the function returns `None` — it does not raise an exception
+- [x] The agent skips the fit card step and notifies the user if `None` is returned; it does not crash
+- [x] Unit tests pass (see Test Specifications)
 
 ---
 

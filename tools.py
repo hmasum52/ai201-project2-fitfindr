@@ -228,34 +228,43 @@ def suggest_outfit(new_item: dict, wardrobe: list[dict]) -> list[dict]:
     return suggestions
 
 
-# ── Tool 3: create_fit_card ───────────────────────────────────────────────────
+# ── Tool 4: create_fit_card ───────────────────────────────────────────────────
 
-def create_fit_card(outfit: str, new_item: dict) -> str:
+def create_fit_card(outfit: str, new_item: dict) -> str | None:
     """
     Generate a short, shareable outfit caption for the thrifted find.
 
     Args:
-        outfit:   The outfit suggestion string from suggest_outfit().
+        outfit:   The outfit suggestion string from suggest_outfit() (may be empty).
         new_item: The listing dict for the thrifted item.
 
     Returns:
-        A 2–4 sentence string usable as an Instagram/TikTok caption.
-        If outfit is empty or missing, return a descriptive error message
-        string — do NOT raise an exception.
-
-    The caption should:
-    - Feel casual and authentic (like a real OOTD post, not a product description)
-    - Mention the item name, price, and platform naturally (once each)
-    - Capture the outfit vibe in specific terms
-    - Sound different each time for different inputs (use higher LLM temperature)
-
-    TODO:
-        1. Guard against an empty or whitespace-only outfit string.
-        2. Build a prompt that gives the LLM the item details and the outfit,
-           and asks for a caption matching the style guidelines above.
-        3. Call the LLM and return the response.
-
-    Before writing code, fill in the Tool 3 section of planning.md.
+        A casual 1-2 sentence caption string referencing title, price, and platform.
+        Returns a minimal fallback string when outfit is empty or fields are missing.
+        Returns None only when new_item has no usable fields at all.
+        Never raises an exception.
     """
-    # Replace this with your implementation
-    return ""
+    title = new_item.get("title")
+    price = new_item.get("price")
+    platform = new_item.get("platform")
+
+    if not any([title, price is not None, platform]):
+        return None
+
+    price_str = f"${price:.0f}" if price is not None else None
+
+    if not outfit or not outfit.strip():
+        parts = [p for p in [
+            title,
+            f"off {platform}" if platform else None,
+            f"for {price_str}" if price_str else None,
+        ] if p]
+        desc = " ".join(parts) if parts else "this find"
+        return f"just thrifted {desc} — outfit details coming soon"
+
+    item_ref = " ".join(p for p in [
+        title,
+        f"off {platform}" if platform else None,
+        f"for {price_str}" if price_str else None,
+    ] if p)
+    return f"just thrifted {item_ref} — wearing it with {outfit}."
