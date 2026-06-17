@@ -48,13 +48,13 @@ FitFindr is a multi-tool AI agent that helps users find secondhand clothing and 
 **Description:** As a user, I want FitFindr to suggest complete outfit combinations using items I already own so that I can visualize how a thrifted piece fits into my style.
 
 **Acceptance Criteria:**
-- [ ] `suggest_outfit(new_item, wardrobe)` accepts a listing dict and a list of wardrobe dicts (each with at minimum `category` and `description`; optionally `colors` and `style_tags`)
-- [ ] Returns a list of outfit suggestions, each with: `outfit_items` (list[str]), `outfit_description` (str), `style_notes` (str)
-- [ ] When `wardrobe` is an empty list, the function returns `[]` — it does not raise an exception
-- [ ] When no compatible wardrobe items exist, the function returns `[]`
-- [ ] The agent falls back to a generic suggestion string built from `new_item.style_tags` and `new_item.category` when the result is `[]` (e.g., `"This vintage grunge top pairs well with wide-leg jeans or cargo pants"`)
-- [ ] The fallback string is passed to `create_fit_card` so the chain continues
-- [ ] Unit tests pass (see Test Specifications)
+- [x] `suggest_outfit(new_item, wardrobe)` accepts a listing dict and a list of wardrobe dicts (each with at minimum `category` and `description`; optionally `colors` and `style_tags`)
+- [x] Returns a list of outfit suggestions, each with: `outfit_items` (list[str]), `outfit_description` (str), `style_notes` (str)
+- [x] When `wardrobe` is an empty list, the function returns `[]` — it does not raise an exception
+- [x] When no compatible wardrobe items exist, the function returns `[]`
+- [x] The agent falls back to a generic suggestion string built from `new_item.style_tags` and `new_item.category` when the result is `[]` (e.g., `"This vintage grunge top pairs well with wide-leg jeans or cargo pants"`)
+- [x] The fallback string is passed to `create_fit_card` so the chain continues
+- [x] Unit tests pass (see Test Specifications)
 
 ---
 
