@@ -217,10 +217,11 @@ def suggest_outfit(new_item: dict, wardrobe: list[dict]) -> list[dict]:
     for w_item in compatible:
         shared = sorted(new_tags & set(w_item.get("style_tags", [])))
         style_label = ", ".join(shared) if shared else new_item.get("category", "versatile")
+        w_label = w_item.get("description") or w_item.get("name", "wardrobe item")
         suggestions.append({
-            "outfit_items": [new_item["title"], w_item["description"]],
+            "outfit_items": [new_item["title"], w_label],
             "outfit_description": (
-                f"{new_item['title']} paired with {w_item['description']} "
+                f"{new_item['title']} paired with {w_label} "
                 f"for a {style_label} look."
             ),
             "style_notes": (

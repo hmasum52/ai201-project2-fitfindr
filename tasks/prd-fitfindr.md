@@ -372,37 +372,34 @@ These tests exercise the full agent pipeline end-to-end.
 
 #### ST-PL-01: Happy path — all four tools succeed
 ```python
-# Input
-query = {"description": "vintage graphic tee", "size": "M", "max_price": 30.0}
+from agent import run_agent
+
+query = "vintage graphic tee size M under $30"
 wardrobe = [
     {"category": "bottoms", "description": "wide-leg jeans", "colors": ["blue"], "style_tags": ["grunge"]},
     {"category": "shoes", "description": "chunky sneakers", "colors": ["white"], "style_tags": ["streetwear"]}
 ]
 
-session = run_fitfindr(query, wardrobe)
+session = run_agent(query, wardrobe)
 
-# Assert all four steps completed
 assert session["selected_item"] is not None
 assert session["selected_item"]["price"] <= 30.0
-assert session["price_verdict"] is not None  # comparables were found
+assert session["price_verdict"] is not None
 assert session["price_verdict"]["verdict"] in ["great deal", "fair price", "a bit steep"]
 assert session["outfit_suggestion"] is not None and len(session["outfit_suggestion"]) > 0
 assert session["fit_card"] is not None and len(session["fit_card"]) > 0
-assert "error" not in session or session.get("error") is None
+assert session.get("error") is None
 ```
 
 #### ST-PL-02: Error path — search returns nothing, chain halts
 ```python
-query = {"description": "xyzzy unicorn jacket", "size": "XXXS", "max_price": 0.01}
-wardrobe = []
+query = "xyzzy unicorn jacket size XXXS under $0.01"
 
-session = run_fitfindr(query, wardrobe)
+session = run_agent(query, wardrobe=[])
 
-# Assert early exit
 assert session.get("selected_item") is None
 assert session.get("error") is not None
 assert "max_price" in session["error"].lower() or "size" in session["error"].lower() or "description" in session["error"].lower()
-# None of the downstream tools should have been called
 assert session.get("price_verdict") is None
 assert session.get("outfit_suggestion") is None
 assert session.get("fit_card") is None
@@ -410,42 +407,34 @@ assert session.get("fit_card") is None
 
 #### ST-PL-03: Error path — price check inconclusive, chain continues
 ```python
-# Use an item category/condition with no comparables in dataset
-query = {"description": "rare vintage item", "size": "M", "max_price": 200.0}
+query = "rare vintage item size M under $200"
 wardrobe = [{"category": "bottoms", "description": "jeans", "colors": ["blue"], "style_tags": []}]
 
-session = run_fitfindr(query, wardrobe)
+session = run_agent(query, wardrobe)
 
-# price_verdict is None or has verdict=None — but chain did not stop
 assert session.get("outfit_suggestion") is not None
 assert session.get("fit_card") is not None
 ```
 
 #### ST-PL-04: Error path — empty wardrobe, fallback outfit suggestion, fit card still generated
 ```python
-query = {"description": "vintage graphic tee", "size": "M", "max_price": 30.0}
-wardrobe = []
+query = "vintage graphic tee size M under $30"
 
-session = run_fitfindr(query, wardrobe)
+session = run_agent(query, wardrobe=[])
 
-# outfit_suggestion is the generic fallback (not from suggest_outfit)
 assert session["outfit_suggestion"] is not None
 assert len(session["outfit_suggestion"]) > 0
-# fit_card still generated from the fallback
 assert session["fit_card"] is not None
 assert len(session["fit_card"]) > 0
 ```
 
 #### ST-PL-05: State flows correctly — selected_item is passed to all downstream tools
 ```python
-query = {"description": "vintage graphic tee", "size": "M", "max_price": 30.0}
+query = "vintage graphic tee size M under $30"
 wardrobe = [{"category": "bottoms", "description": "jeans", "colors": ["blue"], "style_tags": ["vintage"]}]
 
-session = run_fitfindr(query, wardrobe)
+session = run_agent(query, wardrobe)
 
-# The item used for price check, outfit, and fit card is the same item from search
-item_id = session["selected_item"]["id"]
-# fit_card references the title or platform of selected_item
 assert session["selected_item"]["platform"].lower() in session["fit_card"].lower() or \
        session["selected_item"]["title"].lower() in session["fit_card"].lower()
 ```
